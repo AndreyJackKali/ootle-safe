@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OotleSafe — Judge Brief (Tari November Build Contest 2026)</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2L4 6v6c0 5 3.4 9 8 10 4.6-1 8-5 8-10V6l-8-4z' fill='%23090a0d' stroke='%23f5be49' stroke-width='2'/%3E%3Ccircle cx='12' cy='11' r='2.3' fill='%23f5be49'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .brief-hero { padding: 34px 0 22px; border-bottom: 1px solid var(--border-subtle); margin-bottom: 24px; }
+    .brief-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin: 18px 0 26px; }
+    .step-list { counter-reset: step; list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px; }
+    .step-list li { counter-increment: step; display: flex; gap: 12px; align-items: flex-start; padding: 14px; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); }
+    .step-list li::before { content: counter(step); width: 26px; height: 26px; border-radius: 50%; background: var(--gold-tint); border: 1px solid var(--gold-border); color: var(--gold-400); font-weight: 700; display: grid; place-items: center; flex-shrink: 0; font-size: 0.82rem; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2.5L4 6.2V12.2C4 16.9 7.4 20.9 12 22C16.6 20.9 20 16.9 20 12.2V6.2L12 2.5Z" stroke="#f5be49" stroke-width="1.8" fill="rgba(245,190,73,0.12)" />
+            <circle cx="12" cy="11.2" r="2.2" fill="#f5be49" />
+            <path d="M12 13.4V16.2" stroke="#f5be49" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">OotleSafe · Judge Brief</div>
+          <div class="brand-sub">60-Second Evaluation Guide for Tari November Build Contest 2026</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <a class="btn btn-primary btn-sm" href="index.html">← Launch Live App</a>
+        <a class="btn btn-sm" href="https://github.com/AndreyJackKali/ootle-safe" target="_blank" rel="noopener">GitHub Repo</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="brief-hero">
+      <span class="sim-tag">Category: Infrastructure &amp; Treasury Primitive</span>
+      <h1 style="margin:12px 0 8px; font-size:2rem; letter-spacing:-0.03em;">Trustless M-of-N Multisig Treasury for Tari Ootle</h1>
+      <p style="margin:0; max-width:780px; color:var(--text-secondary); font-size:1rem;">
+        Every serious Tari DAO, mining co-op, grant council, and developer team needs shared custody where no single compromised key can drain a vault. <strong>OotleSafe</strong> fills this core gap on Tari Ootle with a clean Rust WASM template, a 18-test verified deterministic state machine, and a walletless interactive simulator powered by real browser Web Crypto signatures.
+      </p>
+    </section>
+
+    <section>
+      <h2 style="font-size:1.15rem; margin-bottom:12px;">60-Second Judge Walkthrough</h2>
+      <ol class="step-list" id="walkthrough">
+        <li>
+          <div><strong>Inspect the Pre-Loaded 2-of-3 Treasury:</strong> Open <a href="index.html">OotleSafe</a>. You immediately see <em>Tari Core Grants 2-of-3 Treasury</em> holding <code class="mono">250,000 XTM</code> with a <code class="mono">100,000 XTM</code> per-epoch spend cap and 3 co-signers backed by live Web Crypto ECDSA P-256 keys.</div>
+        </li>
+        <li>
+          <div><strong>Execute an Atomic Settlement in 1 Click:</strong> Proposal <strong>#3</strong> (18,500 XTM SDK Audit Milestone) already has 2/2 verified signatures. Click <strong>Execute Atomic Settlement</strong> to watch the vault debit atomically, nonce increment <code class="mono">#1 → #2</code>, and the exact Tari Ootle Transaction Manifest + Substate Diff appear.</div>
+        </li>
+        <li>
+          <div><strong>Co-Sign &amp; Test Quorum Enforcement:</strong> Proposal <strong>#2</strong> (42,000 XTM Mining Pool Grant) has 1/2 signatures (Alice). While acting as Bob or Carol, click <strong>Sign &amp; Approve</strong> to generate a real ECDSA signature and transition it to <code class="mono">READY</code> — or click <strong>+1 Epoch</strong> four times to watch it deterministically expire at Epoch 146.</div>
+        </li>
+        <li>
+          <div><strong>Prove Cryptographic Tamper Detection:</strong> Open the <strong>Verify Receipt</strong> tab, click <strong>Load Latest Executed Receipt</strong> (green verified verdict), then click <strong>Tamper 1 Byte</strong> to change the payout by 1 XTM and watch Web Crypto immediately reject the forged payload.</div>
+        </li>
+        <li>
+          <div><strong>Test Signer Rotation Security:</strong> Click <strong>↻ Rotate Signers</strong> to propose adding/removing a signer or changing <code class="mono">M</code>. Once executed, any pending approvals from removed signers are automatically invalidated.</div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="brief-grid">
+      <div class="card">
+        <h3 style="margin:0 0 8px; color:var(--gold-400); font-size:0.95rem;">1. Authentic Ootle Rust Template</h3>
+        <p style="margin:0; font-size:0.84rem; color:var(--text-secondary);">
+          <code class="mono">template/src/lib.rs</code> uses <code class="mono">tari_template_lib</code> with <code class="mono">#[template]</code>, <code class="mono">Vault</code>, <code class="mono">Bucket</code>, <code class="mono">Proof</code> badge verification, <code class="mono">Consensus::current_epoch()</code> expiry guards, per-epoch spend caps, and replay-proof monotonic nonces.
+        </p>
+      </div>
+      <div class="card">
+        <h3 style="margin:0 0 8px; color:var(--gold-400); font-size:0.95rem;">2. Zero-Dependency Verified Engine</h3>
+        <p style="margin:0; font-size:0.84rem; color:var(--text-secondary);">
+          <code class="mono">engine/src/lib.rs</code> mirrors every state transition in pure Rust with <strong>18 unit tests</strong> verified in GitHub Actions CI, plus <strong>10 JS parity &amp; Web Crypto tests</strong> in <code class="mono">tests/engine_verify.mjs</code>.
+        </p>
+      </div>
+      <div class="card">
+        <h3 style="margin:0 0 8px; color:var(--gold-400); font-size:0.95rem;">3. Full Transparency</h3>
+        <p style="margin:0; font-size:0.84rem; color:var(--text-secondary);">
+          Clearly labeled as a walletless interactive simulator — no fake mainnet tx hashes or mocked backend promises. Every signature is real Web Crypto ECDSA P-256 and every exported manifest matches Tari Ootle <code class="mono">call_method</code> syntax.
+        </p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OotleSafe — Trustless M-of-N Multisig Treasury for Tari Ootle</title>
+  <meta name="description" content="Trustless M-of-N Multisig Treasury & Proposal Signer for Tari Ootle DAOs, mining co-ops, grant councils, and dev teams." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2L4 6v6c0 5 3.4 9 8 10 4.6-1 8-5 8-10V6l-8-4z' fill='%23090a0d' stroke='%23f5be49' stroke-width='2'/%3E%3Ccircle cx='12' cy='11' r='2.3' fill='%23f5be49'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2.5L4 6.2V12.2C4 16.9 7.4 20.9 12 22C16.6 20.9 20 16.9 20 12.2V6.2L12 2.5Z" stroke="#f5be49" stroke-width="1.8" fill="rgba(245,190,73,0.12)" />
+            <circle cx="12" cy="11.2" r="2.2" fill="#f5be49" />
+            <path d="M12 13.4V16.2" stroke="#f5be49" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">OotleSafe</div>
+          <div class="brand-sub">Tari Ootle M-of-N Multisig Treasury</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="epoch-pill" title="Simulated Tari Ootle consensus epoch">
+          <span class="epoch-dot"></span>
+          <span>Ootle Epoch <strong class="mono" id="topEpochValue">142</strong></span>
+          <button class="btn btn-xs" id="btnAdvanceEpoch" type="button">+1 Epoch</button>
+        </div>
+        <button class="btn btn-sm" id="btnIndexerCheck" type="button" title="Optional read-only Tari Ootle Indexer probe">
+          <span id="indexerLabel">Indexer: Local Sim</span>
+        </button>
+        <a class="btn btn-sm" href="judge-brief.html">Judge Brief</a>
+        <a class="btn btn-sm" href="https://github.com/AndreyJackKali/ootle-safe" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="sim-banner">
+    <div class="container sim-banner-inner">
+      <div>
+        <span class="sim-tag">Walletless Interactive MVP</span>
+        Runs the exact deterministic <strong>OotleSafe</strong> state machine locally with real browser <strong>Web Crypto (ECDSA P-256)</strong> co-signer signatures &amp; authentic <strong>Tari Ootle Transaction Manifest</strong> + Substate Diff export. No fake mainnet tx hashes.
+      </div>
+      <div class="mono" style="font-size:0.75rem; color: var(--gold-400);">
+        Rust Template: template/src/lib.rs · 18 Rust + 10 JS Tests
+      </div>
+    </div>
+  </div>
+
+  <main class="container">
+    <!-- Treasury Selector & Primary Actions -->
+    <section class="treasury-header">
+      <div>
+        <div class="treasury-selector-row">
+          <select id="treasurySelect" class="treasury-select" aria-label="Select treasury"></select>
+          <button class="btn btn-sm" id="btnOpenNewTreasury" type="button">+ New Treasury</button>
+        </div>
+        <div class="treasury-meta">
+          <span>Component: <code class="mono" id="treasuryComponent">-</code></span>
+          <span>Resource: <code class="mono">XTM (tXTR)</code></span>
+        </div>
+      </div>
+      <div class="treasury-actions">
+        <button class="btn" id="btnOpenDeposit" type="button">+ Deposit XTM</button>
+        <button class="btn" id="btnOpenRotate" type="button">↻ Rotate Signers</button>
+        <button class="btn btn-primary" id="btnOpenSpend" type="button">+ New Spend Proposal</button>
+      </div>
+    </section>
+
+    <!-- KPI Strip -->
+    <section class="kpi-grid" aria-label="Treasury telemetry">
+      <div class="card kpi-card">
+        <div class="kpi-label">
+          <span>Vault Balance</span>
+          <span class="mono" style="color:var(--gold-400);">VAULT</span>
+        </div>
+        <div class="kpi-value tabular">
+          <span id="kpiBalance">0</span><span class="unit">XTM</span>
+        </div>
+        <div class="kpi-sub" id="kpiBalanceSub">Protected by M-of-N component vault</div>
+      </div>
+
+      <div class="card kpi-card">
+        <div class="kpi-label">
+          <span>Quorum Policy</span>
+          <span class="mono">M-OF-N</span>
+        </div>
+        <div class="kpi-value tabular" id="kpiQuorum">2-of-3</div>
+        <div class="kpi-sub" id="kpiQuorumSub">3 active badge holders · ECDSA verified</div>
+      </div>
+
+      <div class="card kpi-card">
+        <div class="kpi-label">
+          <span>Epoch Spend Cap</span>
+          <span class="mono" id="kpiCapPct">0%</span>
+        </div>
+        <div class="kpi-value tabular" id="kpiCapValue">100,000 <span class="unit">XTM</span></div>
+        <div class="progress-track">
+          <div class="progress-fill" id="kpiCapBar" style="width: 0%;"></div>
+        </div>
+        <div class="kpi-sub" id="kpiCapSub">0 XTM spent in epoch 142</div>
+      </div>
+
+      <div class="card kpi-card">
+        <div class="kpi-label">
+          <span>Replay-Proof Nonce</span>
+          <span class="mono">MONOTONIC</span>
+        </div>
+        <div class="kpi-value tabular" id="kpiNonce">#1</div>
+        <div class="kpi-sub" id="kpiNonceSub">1 settled · 0 replay violations</div>
+      </div>
+    </section>
+
+    <!-- Active Signer Switcher -->
+    <section class="signer-bar" aria-label="Active co-signer switcher">
+      <div class="signer-bar-header">
+        <div class="signer-bar-title">Act As Co-Signer (Live Browser Web Crypto Keypairs)</div>
+        <div style="font-size:0.78rem; color:var(--text-muted);">
+          Switch signers below to co-sign proposals with real ECDSA P-256 signatures
+        </div>
+      </div>
+      <div class="signer-chips" id="signerChips"></div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="proposals" role="tab" aria-selected="true" type="button">
+        Proposals Queue <span class="tab-count" id="tabCountProposals">0</span>
+      </button>
+      <button class="tab-btn" data-tab="audit" role="tab" aria-selected="false" type="button">
+        Audit &amp; Ootle Manifests <span class="tab-count" id="tabCountAudit">0</span>
+      </button>
+      <button class="tab-btn" data-tab="verify" role="tab" aria-selected="false" type="button">
+        Verify Receipt
+      </button>
+      <button class="tab-btn" data-tab="template" role="tab" aria-selected="false" type="button">
+        Rust Ootle Template
+      </button>
+    </nav>
+
+    <!-- TAB 1: PROPOSALS -->
+    <section class="tab-panel active" id="panel-proposals">
+      <div class="section-toolbar">
+        <div class="filter-pills" id="proposalFilters">
+          <button class="filter-pill active" data-filter="all" type="button">All</button>
+          <button class="filter-pill" data-filter="active" type="button">Active (Pending / Ready)</button>
+          <button class="filter-pill" data-filter="Executed" type="button">Executed</button>
+          <button class="filter-pill" data-filter="closed" type="button">Expired / Cancelled</button>
+        </div>
+        <div style="font-size:0.8rem; color:var(--text-muted);">
+          Signing as: <strong id="activeSignerInline" style="color:var(--gold-400);">-</strong>
+        </div>
+      </div>
+      <div class="proposal-list" id="proposalList"></div>
+    </section>
+
+    <!-- TAB 2: AUDIT & MANIFESTS -->
+    <section class="tab-panel" id="panel-audit">
+      <div class="section-toolbar">
+        <div style="font-size:0.88rem; color:var(--text-secondary);">
+          Immutable settlement receipts, Tari Ootle <code class="mono">call_method</code> transaction manifests, and Substate Diffs.
+        </div>
+      </div>
+      <div id="auditList"></div>
+    </section>
+
+    <!-- TAB 3: VERIFY RECEIPT -->
+    <section class="tab-panel" id="panel-verify">
+      <div class="card">
+        <div class="section-toolbar" style="margin-bottom:12px;">
+          <div>
+            <h2 style="margin:0 0 4px; font-size:1.05rem;">Independent Cryptographic Receipt Verifier</h2>
+            <p style="margin:0; font-size:0.83rem; color:var(--text-secondary);">
+              Re-verifies every co-signer's ECDSA P-256 signature over the canonical <code class="mono">OOTLE_SAFE_V1</code> payload using <code class="mono">crypto.subtle.verify</code>.
+            </p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-sm" id="btnLoadLatestReceipt" type="button">Load Latest Executed Receipt</button>
+            <button class="btn btn-sm btn-danger" id="btnTamperReceipt" type="button">Tamper 1 Byte (Test Security)</button>
+          </div>
+        </div>
+        <textarea id="receiptInput" class="verifier-textarea" placeholder='Paste an exported OotleSafe Receipt JSON here, or click "Load Latest Executed Receipt"...'></textarea>
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <button class="btn btn-primary" id="btnVerifyReceipt" type="button">Verify Signatures Cryptographically</button>
+          <span style="font-size:0.78rem; color:var(--text-muted);">Checks JWK public keys, canonical payload hash, signer uniqueness, and M-of-N quorum.</span>
+        </div>
+        <div id="verifyResult"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: RUST TEMPLATE PREVIEW -->
+    <section class="tab-panel" id="panel-template">
+      <div class="card">
+        <div class="section-toolbar">
+          <div>
+            <h2 style="margin:0 0 4px; font-size:1.05rem;">Tari Ootle WASM Smart Contract Architecture</h2>
+            <p style="margin:0; font-size:0.83rem; color:var(--text-secondary);">
+              Full <code class="mono">tari_template_lib</code> template in <code class="mono">template/src/lib.rs</code> + 18-test pure-Rust mirror in <code class="mono">engine/src/lib.rs</code>.
+            </p>
+          </div>
+          <a class="btn btn-sm btn-primary" href="https://github.com/AndreyJackKali/ootle-safe/blob/main/template/src/lib.rs" target="_blank" rel="noopener">Open Full template/src/lib.rs</a>
+        </div>
+        <pre class="code-block">#[template]
+mod ootle_safe {
+    use super::*;
+
+    pub struct OotleSafe {
+        name: String,
+        vault: Vault,
+        signer_badge_resource: ResourceAddress,
+        active_signers: BTreeSet&lt;NonFungibleId&gt;,
+        threshold: u32,
+        nonce: u64,
+        next_proposal_id: u64,
+        epoch_spend_cap: Option&lt;Amount&gt;,
+        last_spend_epoch: u64,
+        epoch_spent: Amount,
+        proposals: BTreeMap&lt;u64, Proposal&gt;,
+    }
+
+    impl OotleSafe {
+        pub fn create_treasury(
+            name: String,
+            initial_funds: Bucket,
+            signer_badge_resource: ResourceAddress,
+            signers: Vec&lt;NonFungibleId&gt;,
+            threshold: u32,
+            epoch_spend_cap: Option&lt;Amount&gt;,
+        ) -&gt; Component&lt;Self&gt; { /* enforces 1 &lt;= M &lt;= N, unique signer badges, Vault::from_bucket */ }
+
+        pub fn propose_transfer(&amp;mut self, signer_proof: Proof, recipient: ComponentAddress, amount: Amount, memo: String, expiry_epoch: u64) -&gt; u64 { /* ... */ }
+        pub fn propose_signer_change(&amp;mut self, signer_proof: Proof, new_signers: Vec&lt;NonFungibleId&gt;, new_threshold: u32, memo: String, expiry_epoch: u64) -&gt; u64 { /* ... */ }
+        pub fn approve_proposal(&amp;mut self, proposal_id: u64, signer_proof: Proof) -&gt; ProposalStatus { /* ... */ }
+        pub fn revoke_approval(&amp;mut self, proposal_id: u64, signer_proof: Proof) -&gt; ProposalStatus { /* ... */ }
+        pub fn cancel_proposal(&amp;mut self, proposal_id: u64, signer_proof: Proof) { /* ... */ }
+        pub fn execute_proposal(&amp;mut self, proposal_id: u64, signer_proof: Proof) -&gt; Option&lt;Bucket&gt; {
+            // Verifies signer_proof via Proof::assert_resource + NonFungibleId membership
+            // Enforces Consensus::current_epoch() &lt;= expiry_epoch, valid_approvals &gt;= threshold,
+            // epoch spend cap, vault balance, and monotonic replay-proof nonce++
+        }
+    }
+}</pre>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>OotleSafe</strong> · Built for Tari November Build Contest 2026 (MVP) · MIT License
+      </div>
+      <div style="display:flex; gap:14px;">
+        <a href="judge-brief.html">Judge Brief</a>
+        <a href="https://github.com/AndreyJackKali/ootle-safe" target="_blank" rel="noopener">Source Repository</a>
+        <a href="https://github.com/AndreyJackKali/ootle-safe/actions" target="_blank" rel="noopener">CI Verification</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODAL: NEW SPEND PROPOSAL -->
+  <div class="modal-backdrop" id="modalSpend" role="dialog" aria-modal="true" aria-labelledby="modalSpendTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modalSpendTitle">New XTM Spend Proposal</h3>
+        <button class="btn btn-ghost btn-sm" data-close="modalSpend" type="button">✕</button>
+      </div>
+      <form id="formSpend">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="spendRecipient">Recipient Tari Ootle Component Address</label>
+            <input class="form-input mono" id="spendRecipient" required value="component_94c2e1b80f3a7d10e4a92c1180be31f4" />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="spendAmount">Amount (XTM)</label>
+              <input class="form-input mono" id="spendAmount" type="number" min="1" step="1" required value="15000" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="spendExpiry">Expiry Epoch</label>
+              <input class="form-input mono" id="spendExpiry" type="number" min="1" step="1" required value="148" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="spendMemo">Proposal Memo / Justification</label>
+            <input class="form-input" id="spendMemo" required placeholder="e.g., Validator community RPC infra grant" value="Q4 Tari Ootle Explorer Hosting Stipend" />
+          </div>
+          <div style="font-size:0.78rem; color:var(--text-muted);">
+            Will be cryptographically signed immediately by active signer <strong id="spendSignerHint" style="color:var(--gold-400);">-</strong> as Approval #1.
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn" data-close="modalSpend" type="button">Cancel</button>
+          <button class="btn btn-primary" type="submit">Sign &amp; Submit Proposal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: DEPOSIT XTM -->
+  <div class="modal-backdrop" id="modalDeposit" role="dialog" aria-modal="true" aria-labelledby="modalDepositTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modalDepositTitle">Deposit XTM into Treasury Vault</h3>
+        <button class="btn btn-ghost btn-sm" data-close="modalDeposit" type="button">✕</button>
+      </div>
+      <form id="formDeposit">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="depositAmount">Deposit Amount (XTM)</label>
+            <input class="form-input mono" id="depositAmount" type="number" min="1" step="1" required value="50000" />
+          </div>
+          <div style="font-size:0.78rem; color:var(--text-muted);">
+            Simulates calling <code class="mono">treasury.deposit(bucket)</code> on the OotleSafe component vault.
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn" data-close="modalDeposit" type="button">Cancel</button>
+          <button class="btn btn-primary" type="submit">Deposit XTM</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ROTATE SIGNERS -->
+  <div class="modal-backdrop" id="modalRotate" role="dialog" aria-modal="true" aria-labelledby="modalRotateTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modalRotateTitle">Propose Signer &amp; Quorum Rotation</h3>
+        <button class="btn btn-ghost btn-sm" data-close="modalRotate" type="button">✕</button>
+      </div>
+      <form id="formRotate">
+        <div class="modal-body">
+          <p style="margin:0 0 12px; font-size:0.82rem; color:var(--text-secondary);">
+            Rotation proposals require the <strong>current</strong> M-of-N quorum to execute. Removed signers' pending approvals are automatically invalidated upon settlement.
+          </p>
+          <div class="form-group">
+            <label class="form-label">Active Signers to Retain</label>
+            <div id="rotateExistingList" style="display:flex; flex-direction:column; gap:8px;"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="rotateAddName">Add New Co-Signer (optional)</label>
+              <input class="form-input" id="rotateAddName" placeholder="e.g., Dave" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="rotateAddRole">New Signer Role</label>
+              <input class="form-input" id="rotateAddRole" placeholder="e.g., Treasury Auditor" value="Treasury Auditor" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="rotateThreshold">New Threshold (M)</label>
+              <input class="form-input mono" id="rotateThreshold" type="number" min="1" required value="2" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="rotateExpiry">Expiry Epoch</label>
+              <input class="form-input mono" id="rotateExpiry" type="number" min="1" required value="150" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="rotateMemo">Rotation Justification</label>
+            <input class="form-input" id="rotateMemo" required value="Quarterly key rotation & steward onboarding" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn" data-close="modalRotate" type="button">Cancel</button>
+          <button class="btn btn-primary" type="submit">Sign &amp; Propose Rotation</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CREATE NEW TREASURY -->
+  <div class="modal-backdrop" id="modalNewTreasury" role="dialog" aria-modal="true" aria-labelledby="modalNewTreasuryTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modalNewTreasuryTitle">Create New M-of-N OotleSafe Treasury</h3>
+        <button class="btn btn-ghost btn-sm" data-close="modalNewTreasury" type="button">✕</button>
+      </div>
+      <form id="formNewTreasury">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="newTreasuryName">Treasury Name</label>
+            <input class="form-input" id="newTreasuryName" required placeholder="e.g., North Mining Co-op Vault" value="Tari Mining Co-op Vault" />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="newTreasuryThreshold">Quorum Threshold (M)</label>
+              <input class="form-input mono" id="newTreasuryThreshold" type="number" min="1" value="2" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="newTreasuryDeposit">Initial Deposit (XTM)</label>
+              <input class="form-input mono" id="newTreasuryDeposit" type="number" min="0" value="120000" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="newTreasuryCap">Optional Per-Epoch Spend Cap (XTM, leave blank for unlimited)</label>
+            <input class="form-input mono" id="newTreasuryCap" type="number" min="1" placeholder="e.g., 50000" value="50000" />
+          </div>
+          <div class="form-group">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <label class="form-label" style="margin:0;">Co-Signers (Real ECDSA P-256 keys generated per signer)</label>
+              <button class="btn btn-xs" id="btnAddSignerRow" type="button">+ Add Signer</button>
+            </div>
+            <div id="newSignerRows"></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn" data-close="modalNewTreasury" type="button">Cancel</button>
+          <button class="btn btn-primary" type="submit">Deploy Simulated Treasury</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: MANIFEST & RECEIPT INSPECTOR -->
+  <div class="modal-backdrop" id="modalInspector" role="dialog" aria-modal="true" aria-labelledby="modalInspectorTitle">
+    <div class="modal modal-wide">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modalInspectorTitle">Tari Ootle Manifest &amp; Verifiable Receipt</h3>
+        <button class="btn btn-ghost btn-sm" data-close="modalInspector" type="button">✕</button>
+      </div>
+      <div class="modal-body" id="inspectorBody"></div>
+      <div class="modal-footer">
+        <button class="btn" id="btnInspectorVerify" type="button">Open in Receipt Verifier</button>
+        <button class="btn btn-primary" data-close="modalInspector" type="button">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

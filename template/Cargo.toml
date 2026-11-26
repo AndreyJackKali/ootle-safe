@@ -1,0 +1,18 @@
+[package]
+name = "ootle_safe_template"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Trustless M-of-N Multisig Treasury & Proposal Signer template for Tari Ootle"
+
+[dependencies]
+tari_template_lib = "0.32"
+
+[lib]
+crate-type = ["cdylib"]
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true

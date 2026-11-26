@@ -1,0 +1,29 @@
+name: OotleSafe CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  rust-engine:
+    name: Rust Core State Machine Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Run OotleSafe Rust unit tests (18 tests)
+        working-directory: engine
+        run: cargo test -- --nocapture
+
+  js-parity:
+    name: JS State Machine Parity Verification
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run JS parity & cryptographic signature verification tests
+        run: node tests/engine_verify.mjs

@@ -1,0 +1,8 @@
+[package]
+name = "ootle_safe_engine"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Zero-dependency deterministic Rust core state machine and test suite for OotleSafe M-of-N multisig treasury"
+
+[dependencies]
