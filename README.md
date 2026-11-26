@@ -4,7 +4,10 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-f5be49.svg)](LICENSE)
 
 **Live Interactive MVP:** https://andreyjackkali.github.io/ootle-safe/  
+**60-Second HD Demo Video (`1280×720` H.264):** https://andreyjackkali.github.io/ootle-safe/demo.mp4  
 **60-Second Judge Brief:** https://andreyjackkali.github.io/ootle-safe/judge-brief.html
+
+[![Watch OotleSafe 60-Second HD Demo](docs/demo-poster.png)](https://andreyjackkali.github.io/ootle-safe/demo.mp4)
 
 > **Transparency Note:** The hosted web app is a **Walletless Interactive MVP Simulator** running the exact deterministic `OotleSafe` state machine locally with **real browser Web Crypto (ECDSA P-256 / SHA-256) co-signer signatures** and authentic **Tari Ootle Transaction Manifest & Substate Diff export**. It never fabricates on-chain mainnet transaction hashes.
 

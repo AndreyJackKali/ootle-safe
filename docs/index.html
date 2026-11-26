@@ -34,6 +34,7 @@
         <button class="btn btn-sm" id="btnIndexerCheck" type="button" title="Optional read-only Tari Ootle Indexer probe">
           <span id="indexerLabel">Indexer: Local Sim</span>
         </button>
+        <button class="btn btn-sm btn-demo" id="btnOpenDemo" type="button">▶ Watch 60s Demo</button>
         <a class="btn btn-sm" href="judge-brief.html">Judge Brief</a>
         <a class="btn btn-sm" href="https://github.com/AndreyJackKali/ootle-safe" target="_blank" rel="noopener">GitHub</a>
       </div>
@@ -247,6 +248,28 @@ mod ootle_safe {
 }</pre>
       </div>
     </section>
+    <!-- 60-SECOND HD DEMO SHOWCASE -->
+    <section class="demo-showcase card" id="demoShowcase" aria-label="60-second HD demo walkthrough">
+      <div class="demo-showcase-head">
+        <div>
+          <span class="sim-tag">60s HD Walkthrough · 1280×720 H.264</span>
+          <h2 class="demo-showcase-title">Watch OotleSafe End-to-End in 60 Seconds</h2>
+          <p class="demo-showcase-sub">
+            Real browser capture of 2-of-3 treasury proposal creation, Web Crypto ECDSA P-256 co-signing (1/2 → 2/2), atomic settlement, Ootle Transaction Manifest &amp; Substate Diff export, and 1-byte tamper rejection.
+          </p>
+        </div>
+        <div class="demo-showcase-links">
+          <a class="btn btn-sm" href="./demo.mp4" target="_blank" rel="noopener">Open Raw MP4 ↗</a>
+          <a class="btn btn-sm btn-primary" href="judge-brief.html">60s Judge Brief</a>
+        </div>
+      </div>
+      <div class="demo-video-frame">
+        <video id="demoVideoInline" controls playsinline preload="metadata" poster="./demo-poster.png">
+          <source src="./demo.mp4" type="video/mp4" />
+          Your browser does not support HTML5 video. <a href="./demo.mp4">Download demo.mp4</a>.
+        </video>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
@@ -254,7 +277,8 @@ mod ootle_safe {
       <div>
         <strong>OotleSafe</strong> · Built for Tari November Build Contest 2026 (MVP) · MIT License
       </div>
-      <div style="display:flex; gap:14px;">
+      <div style="display:flex; gap:14px; flex-wrap:wrap;">
+        <a href="./demo.mp4" target="_blank" rel="noopener">60s Demo MP4</a>
         <a href="judge-brief.html">Judge Brief</a>
         <a href="https://github.com/AndreyJackKali/ootle-safe" target="_blank" rel="noopener">Source Repository</a>
         <a href="https://github.com/AndreyJackKali/ootle-safe/actions" target="_blank" rel="noopener">CI Verification</a>
@@ -429,6 +453,32 @@ mod ootle_safe {
       <div class="modal-footer">
         <button class="btn" id="btnInspectorVerify" type="button">Open in Receipt Verifier</button>
         <button class="btn btn-primary" data-close="modalInspector" type="button">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: 60s HD DEMO VIDEO -->
+  <div class="modal-backdrop" id="modalDemo" role="dialog" aria-modal="true" aria-labelledby="modalDemoTitle">
+    <div class="modal modal-wide">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modalDemoTitle">OotleSafe — 60-Second HD Interactive Demo</h3>
+        <button class="btn btn-ghost btn-sm" data-close="modalDemo" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="demo-video-frame">
+          <video id="demoVideoModal" controls playsinline preload="metadata" poster="./demo-poster.png">
+            <source src="./demo.mp4" type="video/mp4" />
+            Your browser does not support HTML5 video. <a href="./demo.mp4">Download demo.mp4</a>.
+          </video>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-top:12px; font-size:0.8rem; color:var(--text-secondary);">
+          <span>1280×720 H.264 · Real Web Crypto ECDSA P-256 co-signing &amp; tamper-proof verification</span>
+          <a href="./demo.mp4" target="_blank" rel="noopener">Direct MP4 Link ↗</a>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <a class="btn" href="judge-brief.html">Read Judge Brief</a>
+        <button class="btn btn-primary" data-close="modalDemo" type="button">Back to Live App</button>
       </div>
     </div>
   </div>

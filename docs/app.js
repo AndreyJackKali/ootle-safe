@@ -433,6 +433,10 @@ function openModal(id) {
 
 function closeModal(id) {
   el(id).classList.remove('open');
+  if (id === 'modalDemo') {
+    const vid = el('demoVideoModal');
+    if (vid && typeof vid.pause === 'function') vid.pause();
+  }
 }
 
 function switchTab(tabName) {
@@ -639,9 +643,13 @@ function bindEvents() {
   });
   document.querySelectorAll('.modal-backdrop').forEach((backdrop) => {
     backdrop.addEventListener('click', (e) => {
-      if (e.target === backdrop) backdrop.classList.remove('open');
+      if (e.target === backdrop) closeModal(backdrop.id);
     });
   });
+
+  if (el('btnOpenDemo')) {
+    el('btnOpenDemo').addEventListener('click', () => openModal('modalDemo'));
+  }
 
   // Treasury switch
   el('treasurySelect').addEventListener('change', (e) => {
